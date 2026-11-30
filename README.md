@@ -11,6 +11,9 @@ and types in this repository, then consume this repository as a submodule.
   RTPS message topics, type names, constants, enums, and payload structs.
   - `messages/topic.hpp`: `Topic<Message>`, the typed topic/type handle every
     message header uses.
+  - `messages/battery_message.hpp`: the base's battery, MIB -> ROS 2:
+    `sensor_msgs/BatteryState` on `/base/battery_state`, the voltage the leg actuators'
+    MCP266 controllers read. Standard ROS 2 type and names.
   - `messages/control_message.hpp`: token arbitration for the base: who owns it
     (`ControlStatus`) and the tokened `TwistSetpoint`. ROS 2 types and names.
   - `messages/estop_message.hpp`: the robot-wide e-stop, any node <-> the MIB. ROS 2
@@ -71,11 +74,11 @@ and types in this repository, then consume this repository as a submodule.
   `control_service.hpp`) is the arm's protocol served under the `base` namespace,
   `rt/base/control_status`, `/base/acquire_control` and so on, so one orchestrator
   client on the Jetson speaks to the arm and the base alike. The base's other ROS 2
-  facing topics follow it (`rt/base/odom`).
+  facing topics follow it (`rt/base/odom`, `rt/base/battery_state`).
   A message whose type is a standard ROS 2 one (`nav_msgs/Odometry`,
-  `tf2_msgs/TFMessage`) keeps the standard package in its type name, has no `.msg`
-  on rammp-interfaces-ros2, and its struct here mirrors the ROS definition; its
-  topic is still named here, in its `RAMMP_ROS_TOPIC_*` macro.
+  `tf2_msgs/TFMessage`, `sensor_msgs/BatteryState`) keeps the standard package in
+  its type name, has no `.msg` on rammp-interfaces-ros2, and its struct here mirrors
+  the ROS definition; its topic is still named here, in its `RAMMP_ROS_TOPIC_*` macro.
 5. Add action definitions under `components/rammp_rtps_actions/include/`.
 6. Add service definitions under `components/rammp_rtps_services/include/`.
 
