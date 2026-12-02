@@ -78,12 +78,21 @@ enum class MibSystemState : uint8_t {
 
 /** Where the seat is: one field per RAMMP_SEAT_AXIS_TABLE row (joystick_message.hpp), in
     that order, so a SeatAxis id indexes both. Whole units, the ones a SeatCommand asks
-    in. Mirrored by rammp_base_interfaces/msg/SeatState. */
+    in. Mirrored by rammp_base_interfaces/msg/SeatState.
+
+    The seat rides on the chassis, so this is the chassis's pose over the ground, measured
+    from the leg encoders. "The chassis" is the base URDF's root link (the rammp base frame:
+    x forward, y left, z up); "the ground" is the flat plane under the main wheels and the
+    rear caster. The arm is mounted on the chassis, so this places it as well. */
 struct SeatState {
-  float front_back_tilt{0.0f}; /**< deg, front-to-back seat tilt */
-  float lateral_tilt{0.0f};    /**< deg, side-to-side seat tilt */
-  float elevation{0.0f};       /**< mm, seat elevation */
-  float translation{0.0f};     /**< mm, seat translation */
+  float front_back_tilt{0.0f}; /**< deg, the chassis's pitch over the ground; positive: front up
+                                    (tilted back) */
+  float lateral_tilt{0.0f};    /**< deg, the chassis's roll over the ground; positive: left side
+                                    up */
+  float elevation{0.0f};       /**< mm, height of the base URDF's root-link origin above the
+                                    ground (not the seat cushion) */
+  float translation{0.0f};     /**< mm, fore/aft carriage travel from the URDF's zero, both
+                                    sides */
 };
 
 /** The MIB's status, every 500 ms.
