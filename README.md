@@ -23,6 +23,9 @@ and types in this repository, then consume this repository as a submodule.
     `TransformStamped`), shared by the messages that carry one.
   - `messages/header.hpp`: the ROS 2 `Time` and `Header`, shared by the messages
     that carry one.
+  - `messages/imu_message.hpp`: the base's IMU, MIB -> ROS 2: `sensor_msgs/Imu` on
+    `/base/imu`, the MIB board's BNO055 in its own frame (`base_imu_link`). Standard
+    ROS 2 type and names.
   - `messages/joint_state_message.hpp`: the base's joint positions, MIB -> ROS 2:
     `sensor_msgs/JointState` on `/base/joint_states`, with the base URDF's joint names
     and units. Standard ROS 2 type and names.
@@ -78,9 +81,10 @@ and types in this repository, then consume this repository as a submodule.
   `rt/base/control_status`, `/base/acquire_control` and so on, so one orchestrator
   client on the Jetson speaks to the arm and the base alike. The base's other ROS 2
   facing topics follow it (`rt/base/odom`, `rt/base/battery_state`,
-  `rt/base/joint_states`).
+  `rt/base/joint_states`, `rt/base/imu`).
   A message whose type is a standard ROS 2 one (`nav_msgs/Odometry`,
-  `tf2_msgs/TFMessage`, `sensor_msgs/BatteryState`, `sensor_msgs/JointState`) keeps
+  `tf2_msgs/TFMessage`, `sensor_msgs/BatteryState`, `sensor_msgs/JointState`,
+  `sensor_msgs/Imu`) keeps
   the standard package in its type name, has no `.msg` on rammp-interfaces-ros2, and
   its struct here mirrors the ROS definition; its topic is still named here, in its
   `RAMMP_ROS_TOPIC_*` macro.
