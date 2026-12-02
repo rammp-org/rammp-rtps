@@ -29,8 +29,10 @@ and types in this repository, then consume this repository as a submodule.
   - `messages/joint_state_message.hpp`: the base's joint positions, MIB -> ROS 2:
     `sensor_msgs/JointState` on `/base/joint_states`, with the base URDF's joint names
     and units. Standard ROS 2 type and names.
-  - `messages/joystick_message.hpp`: joystick <-> MIB. `XYTwist` and `DriveCommand`
-    are ROS 2 facing (below): the Jetson reads the stick and sends drive requests.
+  - `messages/joystick_message.hpp`: joystick <-> MIB. `XYTwist`, `DriveCommand` and
+    `SeatCommand` are ROS 2 facing (below): the Jetson reads the stick and sends drive
+    and seat requests. `kJoystickSeatCommand`, the seat request's old raw-DDS names, is
+    deprecated and stays until the joystick moves to `kSeatCommand`.
   - `messages/mib_message.hpp`: the MIB's state, which the joystick draws and the
     Jetson reads. ROS 2 facing.
   - `messages/motor_message.hpp`: MIB <-> PACE RACER motor controllers, per
