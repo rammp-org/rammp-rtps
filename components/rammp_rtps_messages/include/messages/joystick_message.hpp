@@ -15,10 +15,10 @@
  *   nothing until the matching state message says it happened.
  *
  * Naming, for every message:
- *   struct <Message>                    SeatCommand
- *   RAMMP_TYPE_<MESSAGE>                RAMMP_TYPE_SEAT_COMMAND  "rammp/msg/SeatCommand"
- *   RAMMP_TOPIC_<PUBLISHER>_<MESSAGE>   RAMMP_TOPIC_JOYSTICK_SEAT_COMMAND
- *   k<Publisher><Message>               kJoystickSeatCommand     the typed Topic<>
+ *   struct <Message>                    MotorJog
+ *   RAMMP_TYPE_<MESSAGE>                RAMMP_TYPE_MOTOR_JOG     "rammp/msg/MotorJog"
+ *   RAMMP_TOPIC_<PUBLISHER>_<MESSAGE>   RAMMP_TOPIC_JOYSTICK_MOTOR_JOG
+ *   k<Publisher><Message>               kJoystickMotorJog        the typed Topic<>
  * A message more than one node sends has no publisher segment (kDriveCommand, kEStop).
  * A ROS 2 facing message, one the Jetson sends or reads, uses ROS 2 wire names instead,
  * so a ROS 2 node matches it with no bridge:
@@ -26,8 +26,8 @@
  *   RAMMP_ROS_TYPE_<MESSAGE>               "<pkg>::msg::dds_::<Message>_", pkg the
  *                                          rammp-interfaces-ros2 package it lives in
  * with the same k<...> handle, and a .msg in rammp-org/rammp-interfaces-ros2 that mirrors
- * the struct field for field (the struct here is the source of truth). Here: XYTwist and
- * DriveCommand; the MIB's MibStatus in mib_message.hpp.
+ * the struct field for field (the struct here is the source of truth). Here: XYTwist,
+ * DriveCommand and SeatCommand; the MIB's MibStatus in mib_message.hpp.
  *
  * Contents: Topics and types, Tables (seat axes, diagnostics), Messages (MotorJog and
  * Motors are the motor debug list: the motors themselves are in messages/motor_message.hpp).
@@ -42,8 +42,8 @@
  *       rtps, {.topic = rammp::kMibStatus.name, .type_name = rammp::kMibStatus.type});
  *
  *   espp::Subscriber<rammp::SeatCommand> seat_sub(
- *       rtps, {.topic = rammp::kJoystickSeatCommand.name,
- *              .type_name = rammp::kJoystickSeatCommand.type,
+ *       rtps, {.topic = rammp::kSeatCommand.name,
+ *              .type_name = rammp::kSeatCommand.type,
  *              .on_message = [](const rammp::SeatCommand &cmd) {
  *                move_seat(cmd.axis, cmd.target); // clamp to the axis' range, then publish
  *              }});
@@ -72,9 +72,16 @@
 /* joystick or ROS 2 -> MCB: two nodes send it, so no publisher segment. ROS 2 wire names */
 #define RAMMP_ROS_TOPIC_DRIVE_COMMAND "rt/rammp/drive_command"
 #define RAMMP_ROS_TYPE_DRIVE_COMMAND "rammp_base_interfaces::msg::dds_::DriveCommand_"
-/* joystick -> MCB */
+/* joystick or ROS 2 -> MIB: seat requests. Two nodes send it, so no publisher segment.
+   ROS 2 wire names (rammp-interfaces-ros2 rammp_base_interfaces/msg/SeatCommand.msg). */
+#define RAMMP_ROS_TOPIC_SEAT_COMMAND "rt/rammp/seat_command"
+#define RAMMP_ROS_TYPE_SEAT_COMMAND "rammp_base_interfaces::msg::dds_::SeatCommand_"
+/* Deprecated: the joystick's seat requests under their raw-DDS names, before they moved to
+   the ROS 2 names above. Same struct and wire layout. Kept so a MIB can also take requests
+   from a joystick that has not moved yet; remove once pace-hmi-fw sends kSeatCommand. */
 #define RAMMP_TOPIC_JOYSTICK_SEAT_COMMAND "rammp/joystick/seat_command"
 #define RAMMP_TYPE_SEAT_COMMAND "rammp/msg/SeatCommand"
+/* joystick -> MCB */
 #define RAMMP_TOPIC_JOYSTICK_MOTOR_JOG "rammp/joystick/motor_jog"
 #define RAMMP_TYPE_MOTOR_JOG "rammp/msg/MotorJog"
 
@@ -100,6 +107,9 @@ inline constexpr Topic<XYTwist> kJoystickXYTwist{RAMMP_ROS_TOPIC_JOYSTICK_XY_TWI
                                                  RAMMP_ROS_TYPE_XY_TWIST};
 inline constexpr Topic<DriveCommand> kDriveCommand{RAMMP_ROS_TOPIC_DRIVE_COMMAND,
                                                    RAMMP_ROS_TYPE_DRIVE_COMMAND};
+inline constexpr Topic<SeatCommand> kSeatCommand{RAMMP_ROS_TOPIC_SEAT_COMMAND,
+                                                 RAMMP_ROS_TYPE_SEAT_COMMAND};
+/** Deprecated: the pre-ROS 2 names of kSeatCommand (see RAMMP_TOPIC_JOYSTICK_SEAT_COMMAND). */
 inline constexpr Topic<SeatCommand> kJoystickSeatCommand{RAMMP_TOPIC_JOYSTICK_SEAT_COMMAND,
                                                          RAMMP_TYPE_SEAT_COMMAND};
 inline constexpr Topic<MotorJog> kJoystickMotorJog{RAMMP_TOPIC_JOYSTICK_MOTOR_JOG,
@@ -136,7 +146,7 @@ inline constexpr Topic<Motors> kMibMotors{RAMMP_TOPIC_MIB_MOTORS, RAMMP_TYPE_MOT
   D(5, DRIVE_LEFT, "W1", "Drive wheel L", "Temp [C]", 1, "Current [A]", 2, "Fault code", 0)        \
   D(6, DRIVE_RIGHT, "W2", "Drive wheel R", "Temp [C]", 1, "Current [A]", 2, "Fault code", 0)
 
-/* Generated from the tables: the ids (SeatAxis::ELEVATION = 0, ...) and the rows. */
+/* Generated from the tables: the ids (SeatAxis::FRONT_BACK_TILT = 0, ...) and the rows. */
 
 enum class SeatAxis : uint8_t {
 #define RAMMP_SEAT_AXIS_ID(id_, name_, ...) name_ = id_,
