@@ -1,5 +1,6 @@
 #pragma once
 
+#include "messages/base_message.hpp"
 #include "messages/battery_message.hpp"
 #include "messages/control_message.hpp"
 #include "messages/estop_message.hpp"
