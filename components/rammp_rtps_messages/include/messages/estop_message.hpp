@@ -19,17 +19,23 @@
  *   state        clear_target  meaning                                 who sends it
  *   ENGAGED      (any)         engage; always acted on, never age-    any node
  *                          or pub_seq-checked
- *   NOT_ENGAGED  ""            heartbeat: "alive, not engaging";      any node, every period
- *                          it never ends the stop
+ *   NOT_ENGAGED  ""            heartbeat: "alive, not engaging";      a watched node, every
+ *                          it never ends the stop                  period; others may
  *   NOT_ENGAGED  "<src>"       clear attempt for <src>'s engagement   kEStopClearer only
  *
  * A plain NOT_ENGAGED is not a clear attempt: otherwise any node's normal heartbeat would
  * end another node's stop.
  *
  * Clear attempt (the full rules and races: pace-hmi-fw docs/plans/estop.md):
- *   - Every node sends at least every kEStopPolicy.period: state=ENGAGED while it wants
- *     the stop, state=NOT_ENGAGED otherwise. A node that engaged keeps sending ENGAGED
- *     until it accepts a clear attempt.
+ *   - A node that wants the stop sends state=ENGAGED at least every kEStopPolicy.period,
+ *     and keeps sending it until it accepts a clear attempt.
+ *   - Who else has to send: only a node the clearer watches (its deadman list: the HMI).
+ *     It sends state=NOT_ENGAGED every period while it does not want the stop; that is
+ *     its heartbeat. A node that is not watched (a debug panel's button) may send only
+ *     around its own stop and nothing otherwise: its silence does not stop the robot.
+ *   - The clearer asks a node to clear if it is watched, if its newest message is
+ *     ENGAGED, or if it was heard within kEStopPolicy.timeout. An unwatched node that
+ *     has gone quiet after NOT_ENGAGED is not asked, and is not waited for.
  *   - The clearer sets clear_pub_seq to the newest pub_seq it has received from the
  *     target and resends the clear attempt every period, never changing clear_pub_seq
  *     during the attempt.
@@ -38,7 +44,8 @@
  *   - The clearer releases the stop once the target's newest message is NOT_ENGAGED
  *     with pub_seq > clear_pub_seq, received within kEStopPolicy.timeout. If that does
  *     not happen within kEStopPolicy.clear_window, the attempt expires and the stop holds.
- *   - Deadman: a source silent longer than kEStopPolicy.timeout counts as engaged.
+ *   - Deadman: a watched source silent longer than kEStopPolicy.timeout counts as engaged.
+ *     A node that went quiet while ENGAGED, watched or not, still holds the stop.
  *
  * Example (espp, `rtps` a started espp::RtpsParticipant): a node that watches the stop
  *
